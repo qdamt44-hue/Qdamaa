@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="سطل الدخل">
+    <title>سطل الدخل اليومي | إدارة الدخل والمصاريف</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --gold: #f59e0b;
+            --gold-light: #fbbf24;
+            --danger: #ef4444;
+            --success: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 15px;
+            max-width: 550px;
+            margin: 0 auto;
+            padding-bottom: 100px;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        input, select, textarea {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        button, .tab, .edit-icon, .alert-btn, .alert-dismiss, .badge-return, .switch {
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-bottom: 1px solid #334155;
+        }
+
+        header h1 {
+            color: var(--gold);
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .smart-alerts-banner {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .alert-card {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid var(--gold);
+            border-right: 5px solid var(--gold);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .alert-card.danger {
+            background: rgba(239, 68, 68, 0.16);
+            border-color: var(--danger);
+            border-right-color: var(--danger);
+        }
+
+        .alert-card.success {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--success);
+            border-right-color: var(--success);
+        }
+
+        .alert-text {
+            font-size: 0.88rem;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .alert-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: var(--gold);
+            color: #000;
+        }
+
+        .alert-dismiss {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            padding: 4px 8px;
+        }
+
+        .bucket-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 18px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .bucket-container {
+            width: 170px;
+            height: 210px;
+            border: 5px solid #64748b;
+            border-top: none;
+            border-radius: 0 0 25px 25px;
+            margin: 15px auto;
+            position: relative;
+            overflow: hidden;
+            background: rgba(15, 23, 42, 0.7);
+            box-shadow: inset 0 -10px 20px rgba(0,0,0,0.5);
+        }
+
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(180deg, var(--gold-light), var(--gold));
+            transition: height 0.5s ease;
+        }
+
+        .balance-badge {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 23, 42, 0.92);
+            border: 2px solid var(--gold);
+            padding: 8px 15px;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: #fff;
+            z-index: 10;
+            white-space: nowrap;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        .stat-box span {
+            display: block;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .btn {
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active { opacity: 0.85; }
+        .btn-income { background: var(--success); color: #fff; }
+        .btn-expense { background: var(--danger); color: #fff; }
+        .btn-gold { background: var(--gold); color: #000; width: 100%; }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            background: var(--card-bg);
+            padding: 6px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px 8px;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            white-space: nowrap;
+            border: none;
+            background: transparent;
+        }
+
+        .tab.active {
+            background: var(--gold);
+            color: #000;
+        }
+
+        .section-content { display: none; }
+        .section-content.active { display: block; }
+
+        .hole-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            border-right: 4px solid var(--gold);
+        }
+
+        .hole-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .hole-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .edit-icon {
+            font-size: 0.9rem;
+            background: #334155;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: none;
+            color: #fff;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #0f172a;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gold);
+            transition: width 0.3s;
+        }
+
+        .progress-fill.danger { background: var(--danger); }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.88);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .modal.show { display: flex; }
+
+        .modal-box {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #475569;
+            position: relative;
+            z-index: 10000;
+        }
+
+        .modal-box h3 { margin-bottom: 15px; color: var(--gold); }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 0.9rem; color: var(--text-muted); }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #334155;
+            gap: 10px;
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #475569;
+            transition: .3s;
+            border-radius: 26px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--success); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 14px;
+        }
+
+        .day-cell {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: #0f172a;
+            border: 1px solid #334155;
+        }
+
+        .list-item {
+            background: var(--card-bg);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge-return {
+            background: var(--success);
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .preview-warning {
+            display: none;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid var(--danger);
+            color: #fecaca;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="preview-warning" id="previewWarning">
+        ⚠️ أنت فاتح الملف بمعاينة سريعة تقفل الأزرار! اضغط على <b>زر المشاركة (⬆️)</b> بالأسفل واختر <b>Open in Safari (فتح في سفاري)</b> حتى تشتغل كل الأزرار وتنحفظ بياناتك.
+    </div>
+
+    <header>
+        <h1>🪣 سطل الدخل اليومي</h1>
+        <p style="font-size: 0.8rem; color: var(--text-muted);" id="currentDateDisplay"></p>
+    </header>
+
+    <div class="smart-alerts-banner" id="smartAlertsContainer"></div>
+
+    <div class="bucket-section">
+        <div style="font-size: 0.9rem; color: var(--text-muted);">الرصيد المتبقي بالسطل</div>
+        <div class="bucket-container">
+            <div class="balance-badge" id="bucketBalance">0</div>
+            <div class="liquid" id="bucketLiquid" style="height: 0%;"></div>
+        </div>
+        <div class="stats-row">
+            <div class="stat-box" style="color: var(--success);">
+                دخل اليوم
+                <span id="todayIncome">0</span>
+            </div>
+            <div class="stat-box" style="color: var(--danger);">
+                صرف اليوم
+                <span id="todayExpense">0</span>
+            </div>
+            <div class="stat-box" style="color: var(--gold);">
+                إجمالي الدخل
+                <span id="totalIncome">0</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-grid">
+        <button type="button" class="btn btn-income" id="btnOpenIncome">➕ شغل اليوم (دخل)</button>
+        <button type="button" class="btn btn-expense" id="btnOpenExpense">➖ تسجيل صرف</button>
+    </div>
+
+    <div class="tabs" id="tabsBar">
+        <button type="button" class="tab active" data-tab="holes">🕳️ خانات الصرف</button>
+        <button type="button" class="tab" data-tab="wallet">👛 جرد المحفظة</button>
+        <button type="button" class="tab" data-tab="loans">🤝 دفتر السلف</button>
+        <button type="button" class="tab" data-tab="heatmap">📅 خريطة الصرف</button>
+        <button type="button" class="tab" data-tab="alertsTab">🔔 الإشعارات</button>
+        <button type="button" class="tab" data-tab="history">📜 السجل</button>
+    </div>
+
+    <div id="holes" class="section-content active">
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px;">💡 اضغط على ✏️ لتغيير اسم أي خانة أو حدها الأقصى</p>
+        <div id="holesList"></div>
+    </div>
+
+    <div id="wallet" class="section-content">
+        <div class="hole-card">
+            <h3 style="color: var(--gold); margin-bottom: 10px;">🌙 جرد المحفظة الليلي</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">
+                اكتب شكد أكو فلوس كاش حالياً بجيبك، والنظام راح يقارنها ويه الرصيد المسجل ويطلعلك إذا أكو فرق طاير بدون ما تسجله.
+            </p>
+            <div class="form-group">
+                <label>الرصيد المفروض يكون عندك:</label>
+                <input type="text" id="expectedCash" disabled>
+            </div>
+            <div class="form-group">
+                <label>شكد بيدك هسة فعلياً؟</label>
+                <input type="number" inputmode="decimal" id="actualCash" placeholder="اكتب المبلغ الفعلي...">
+            </div>
+            <button type="button" class="btn btn-gold" id="btnReconcile">احسب الفرق وسجله كمصروف</button>
+        </div>
+    </div>
+
+    <div id="loans" class="section-content">
+        <button type="button" class="btn btn-gold" style="margin-bottom: 15px;" id="btnOpenLoan">➕ تسجيل سلفة جديدة لشخص</button>
+        <div id="loansList"></div>
+    </div>
+
+    <div id="heatmap" class="section-content">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.8rem;">
+            <span>خريطة أيام الشهر الحالي</span>
+            <span>فاتح = صرف قليل | غامق = صرف عالي</span>
+        </div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+    </div>
+
+    <div id="alertsTab" class="section-content">
+        <div class="hole-card">
+            <h3 style="color: var(--gold); margin-bottom: 10px;">🔔 إعدادات إشعارات الكاش والتنبيهات</h3>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+                التنبيهات الذكية تشتغل داخل الصفحة أول ما تفتحها بالوقت المحدد أو عند اقتراب نهاية ميزانية أي خانة.
+            </p>
+
+            <button type="button" class="btn btn-gold" style="margin-bottom: 14px;" id="btnReqNotif">
+                📲 تفعيل إذن إشعارات المتصفح
+            </button>
+
+            <div class="setting-row">
+                <div>
+                    <div style="font-weight: 700;">🌙 تذكير جرد الكاش بالليل</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">ينبهك تجرد فلوسك بجيبك بالوقت اللي تحدده</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="nightCashEnabled">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div style="font-weight: 700;">⏰ وقت تذكير جرد الكاش</div>
+                <input type="time" id="nightCashTime" value="21:30" style="width: auto; padding: 6px 10px;">
+            </div>
+
+            <div class="setting-row">
+                <div>
+                    <div style="font-weight: 700;">⚠️ تنبيه اقتراب نهاية حد الخانة</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">ينبهك إذا وصل صرف أي خانة 80% أو أكثر</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="limitAlertEnabled">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div>
+                    <div style="font-weight: 700;">🤝 تذكير مواعيد السلف</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">ينبهك إذا حان موعد رجوع سلفة أو تأخر</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="loanAlertEnabled">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <button type="button" class="btn" style="background:#334155; color:#fff; width:100%; margin-top:12px;" id="btnTestNotif">
+                🧪 تجربة إشعار الكاش هسة
+            </button>
+        </div>
+    </div>
+
+    <div id="history" class="section-content">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <span style="font-size: 0.9rem; color: var(--text-muted);">آخر الحركات</span>
+            <button type="button" id="btnResetAll" style="background:none; border:none; color:var(--danger); font-size:0.85rem; font-weight:bold;">🗑️ تصفير الكل</button>
+        </div>
+        <div id="historyList"></div>
+    </div>
+
+    <!-- نافذة إضافة دخل -->
+    <div id="incomeModal" class="modal">
+        <div class="modal-box">
+            <h3>💰 إضافة شغل / دخل اليوم</h3>
+            <div class="form-group">
+                <label>المبلغ</label>
+                <input type="number" inputmode="decimal" id="incomeAmount" placeholder="مثلاً: 50000">
+            </div>
+            <div class="form-group">
+                <label>ملاحظة (اختياري)</label>
+                <input type="text" id="incomeNote" placeholder="مثلاً: يومية، نقلة، شغل إضافي...">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" class="btn btn-income" style="flex:1;" id="btnSaveIncome">إضافة للسطل</button>
+                <button type="button" class="btn" style="background:#475569; color:#fff;" data-close="incomeModal">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة صرف -->
+    <div id="expenseModal" class="modal">
+        <div class="modal-box">
+            <h3>💸 تسجيل صرف جديد</h3>
+            <div class="form-group">
+                <label>اختر الخانة</label>
+                <select id="expenseCategory"></select>
+            </div>
+            <div class="form-group">
+                <label>المبلغ المصروف</label>
+                <input type="number" inputmode="decimal" id="expenseAmount" placeholder="مثلاً: 5000">
+            </div>
+            <div class="form-group">
+                <label>التفاصيل (اختياري)</label>
+                <input type="text" id="expenseNote" placeholder="مثلاً: غداء، بانزين، رصيد...">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" class="btn btn-expense" style="flex:1;" id="btnSaveExpense">خصم من السطل</button>
+                <button type="button" class="btn" style="background:#475569; color:#fff;" data-close="expenseModal">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل اسم الخانة -->
+    <div id="editHoleModal" class="modal">
+        <div class="modal-box">
+            <h3>✏️ تعديل الخانة</h3>
+            <input type="hidden" id="editHoleId">
+            <div class="form-group">
+                <label>اسم الخانة الجديد</label>
+                <input type="text" id="editHoleName">
+            </div>
+            <div class="form-group">
+                <label>الحد الأقصى للتنبيه (الميزانية)</label>
+                <input type="number" inputmode="decimal" id="editHoleLimit">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" class="btn btn-gold" style="flex:1;" id="btnSaveHole">حفظ التعديل</button>
+                <button type="button" class="btn" style="background:#475569; color:#fff;" data-close="editHoleModal">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة سلفة -->
+    <div id="loanModal" class="modal">
+        <div class="modal-box">
+            <h3>🤝 تسجيل سلفة لشخص</h3>
+            <div class="form-group">
+                <label>اسم الشخص</label>
+                <input type="text" id="loanPerson" placeholder="مثلاً: علي، أحمد...">
+            </div>
+            <div class="form-group">
+                <label>المبلغ</label>
+                <input type="number" inputmode="decimal" id="loanAmount" placeholder="مثلاً: 25000">
+            </div>
+            <div class="form-group">
+                <label>موعد الإرجاع المتوقع</label>
+                <input type="date" id="loanDate">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" class="btn btn-gold" style="flex:1;" id="btnSaveLoan">حفظ السلفة</button>
+                <button type="button" class="btn" style="background:#475569; color:#fff;" data-close="loanModal">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const defaultData = {
+                categories: [
+                    { id: 1, name: "مشتريات صغيرة (كهوة/توصيل)", limit: 50000, spent: 0 },
+                    { id: 2, name: "مطاعم وأكل", limit: 150000, spent: 0 },
+                    { id: 3, name: "بانزين ومواصلات", limit: 100000, spent: 0 },
+                    { id: 4, name: "اشتراكات وفواتير (نت/رصيد)", limit: 75000, spent: 0 },
+                    { id: 5, name: "مصاريف عامة / طوارئ", limit: 100000, spent: 0 }
+                ],
+                transactions: [],
+                loans: [],
+                alertSettings: {
+                    nightCashEnabled: true,
+                    nightCashTime: "21:30",
+                    limitAlertEnabled: true,
+                    loanAlertEnabled: true,
+                    lastNightAlertDate: ""
+                }
+            };
+
+            // تخزين آمن يعمل حتى في وضع المعاينة السريعة بالآيفون (QuickLook)
+            let memoryFallback = null;
+            function readStorage() {
+                try {
+                    const raw = window.localStorage.getItem('dailyBucketApp');
+                    if (raw) return JSON.parse(raw);
+                } catch (e) {
+                    document.getElementById('previewWarning').style.display = 'block';
+                }
+                return memoryFallback ? JSON.parse(JSON.stringify(memoryFallback)) : JSON.parse(JSON.stringify(defaultData));
+            }
+
+            function writeStorage(data) {
+                memoryFallback = JSON.parse(JSON.stringify(data));
+                try {
+                    window.localStorage.setItem('dailyBucketApp', JSON.stringify(data));
+                } catch (e) {
+                    document.getElementById('previewWarning').style.display = 'block';
+                }
+            }
+
+            let appData = readStorage();
+            if (!appData.alertSettings) {
+                appData.alertSettings = JSON.parse(JSON.stringify(defaultData.alertSettings));
+            }
+
+            let dismissedAlerts = new Set();
+
+            function saveData() {
+                writeStorage(appData);
+                updateUI();
+            }
+
+            function getTodayStr() {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const d = String(now.getDate()).padStart(2, '0');
+                return y + '-' + m + '-' + d;
+            }
+
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('show');
+            }
+
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('show');
+            }
+
+            function switchTabById(tabId) {
+                document.querySelectorAll('.section-content').forEach(function(s) {
+                    s.classList.remove('active');
+                });
+                document.querySelectorAll('.tab').forEach(function(t) {
+                    t.classList.toggle('active', t.getAttribute('data-tab') === tabId);
+                });
+                const target = document.getElementById(tabId);
+                if (target) target.classList.add('active');
+            }
+
+            function syncSettingsInputs() {
+                const s = appData.alertSettings;
+                document.getElementById('nightCashEnabled').checked = !!s.nightCashEnabled;
+                document.getElementById('nightCashTime').value = s.nightCashTime || "21:30";
+                document.getElementById('limitAlertEnabled').checked = !!s.limitAlertEnabled;
+                document.getElementById('loanAlertEnabled').checked = !!s.loanAlertEnabled;
+            }
+
+            function saveAlertSettings() {
+                appData.alertSettings.nightCashEnabled = document.getElementById('nightCashEnabled').checked;
+                appData.alertSettings.nightCashTime = document.getElementById('nightCashTime').value || "21:30";
+                appData.alertSettings.limitAlertEnabled = document.getElementById('limitAlertEnabled').checked;
+                appData.alertSettings.loanAlertEnabled = document.getElementById('loanAlertEnabled').checked;
+                saveData();
+            }
+
+            function requestSystemNotificationPermission() {
+                if (!("Notification" in window)) {
+                    alert("متصفح الآيفون للملفات المحلية يعتمد على التنبيهات الذكية داخل التطبيق وهي شغالة تلقائياً.");
+                    return;
+                }
+                Notification.requestPermission().then(function(perm) {
+                    if (perm === "granted") {
+                        new Notification("🪣 سطل الدخل اليومي", {
+                            body: "تم تفعيل إشعارات الكاش والتنبيهات بنجاح!"
+                        });
+                    } else {
+                        alert("لم يتم منح الإذن. راح تستمر التنبيهات بالظهور داخل التطبيق.");
+                    }
+                });
+            }
+
+            function fireSystemNotification(title, body) {
+                if ("Notification" in window && Notification.permission === "granted") {
+                    try {
+                        new Notification(title, { body: body });
+                    } catch (e) {}
+                }
+            }
+
+            function sendTestNotification() {
+                const msg = "🌙 تذكير الكاش: احسب شكد فلوس بيدك هسة وجيكها ويه رصيد السطل!";
+                fireSystemNotification("🌙 جرد الكاش الليلي", msg);
+                dismissedAlerts.delete("test_cash");
+                renderSmartAlerts(true);
+            }
+
+            function checkScheduledNightCashAlert() {
+                const s = appData.alertSettings;
+                if (!s.nightCashEnabled) return;
+
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                const currentHM = hh + ':' + mm;
+                const today = getTodayStr();
+
+                if (currentHM >= s.nightCashTime && s.lastNightAlertDate !== today) {
+                    s.lastNightAlertDate = today;
+                    writeStorage(appData);
+                    fireSystemNotification(
+                        "🌙 وقت جرد الكاش",
+                        "صار وقت جرد فلوسك اليومية! افتح خانة جرد المحفظة وشوف إذا أكو فرق."
+                    );
+                    renderSmartAlerts();
+                }
+            }
+
+            function renderSmartAlerts(includeTest) {
+                const container = document.getElementById('smartAlertsContainer');
+                const today = getTodayStr();
+                const s = appData.alertSettings;
+                const alerts = [];
+
+                if (includeTest) {
+                    alerts.push({
+                        id: "test_cash",
+                        type: "success",
+                        text: "🌙 إشعار تجريبي: جيك كاش جيبك هسة وقارنه ويه الرصيد بالسطل.",
+                        actionLabel: "جرد الكاش",
+                        onAction: function() {
+                            switchTabById('wallet');
+                            document.getElementById('actualCash').focus();
+                        }
+                    });
+                }
+
+                const nowHour = new Date().getHours();
+                const isEvening = nowHour >= 19 || s.lastNightAlertDate === today;
+                if (s.nightCashEnabled && isEvening) {
+                    alerts.push({
+                        id: 'night_cash_' + today,
+                        type: "",
+                        text: "🌙 تذكير الكاش الليلي: اجرد الفلوس اللي بجيبك اليوم وقارنها برصيد السطل.",
+                        actionLabel: "جرد هسة",
+                        onAction: function() {
+                            switchTabById('wallet');
+                            document.getElementById('actualCash').focus();
+                        }
+                    });
+                }
+
+                if (s.limitAlertEnabled) {
+                    appData.categories.forEach(function(cat) {
+                        if (cat.limit > 0) {
+                            const pct = Math.round((cat.spent / cat.limit) * 100);
+                            if (pct >= 80) {
+                                alerts.push({
+                                    id: 'cat_limit_' + cat.id + '_' + (pct >= 100 ? 'full' : 'near'),
+                                    type: pct >= 100 ? "danger" : "",
+                                    text: pct >= 100
+                                        ? '🚨 عبرت الحد المحدد لخانة "' + cat.name + '" (' + pct + '%).'
+                                        : '⚠️ وصلت ' + pct + '% من حد خانة "' + cat.name + '".',
+                                    actionLabel: "عرض الخانات",
+                                    onAction: function() { switchTabById('holes'); }
+                                });
+                            }
+                        }
+                    });
+                }
+
+                if (s.loanAlertEnabled) {
+                    appData.loans.forEach(function(loan) {
+                        if (!loan.returned && loan.dueDate && loan.dueDate !== "غير محدد" && loan.dueDate <= today) {
+                            alerts.push({
+                                id: 'loan_due_' + loan.id,
+                                type: "danger",
+                                text: '🤝 سلفة ' + loan.person + ' (' + loan.amount.toLocaleString() + ') موعد رجوعها ' + loan.dueDate + '.',
+                                actionLabel: "دفتر السلف",
+                                onAction: function() { switchTabById('loans'); }
+                            });
+                        }
+                    });
+                }
+
+                container.innerHTML = "";
+                alerts.forEach(function(al) {
+                    if (dismissedAlerts.has(al.id)) return;
+                    const card = document.createElement('div');
+                    card.className = 'alert-card ' + al.type;
+
+                    const txt = document.createElement('div');
+                    txt.className = 'alert-text';
+                    txt.innerText = al.text;
+
+                    const actions = document.createElement('div');
+                    actions.className = 'alert-actions';
+
+                    if (al.actionLabel && al.onAction) {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'alert-btn';
+                        btn.innerText = al.actionLabel;
+                        btn.addEventListener('click', al.onAction);
+                        actions.appendChild(btn);
+                    }
+
+                    const closeBtn = document.createElement('button');
+                    closeBtn.type = 'button';
+                    closeBtn.className = 'alert-dismiss';
+                    closeBtn.innerText = '✕';
+                    closeBtn.addEventListener('click', function() {
+                        dismissedAlerts.add(al.id);
+                        renderSmartAlerts(includeTest);
+                    });
+                    actions.appendChild(closeBtn);
+
+                    card.appendChild(txt);
+                    card.appendChild(actions);
+                    container.appendChild(card);
+                });
+            }
+
+            function updateUI() {
+                const today = getTodayStr();
+                document.getElementById('currentDateDisplay').innerText = "تاريخ اليوم: " + today;
+
+                let totalIncome = 0;
+                let totalExpense = 0;
+                let todayIncome = 0;
+                let todayExpense = 0;
+
+                appData.transactions.forEach(function(t) {
+                    if (t.type === 'income') {
+                        totalIncome += t.amount;
+                        if (t.date === today) todayIncome += t.amount;
+                    } else {
+                        totalExpense += t.amount;
+                        if (t.date === today) todayExpense += t.amount;
+                    }
+                });
+
+                let activeLoans = 0;
+                appData.loans.forEach(function(l) {
+                    if (!l.returned) activeLoans += l.amount;
+                });
+
+                const balance = totalIncome - totalExpense - activeLoans;
+
+                document.getElementById('bucketBalance').innerText = balance.toLocaleString();
+                document.getElementById('todayIncome').innerText = todayIncome.toLocaleString();
+                document.getElementById('todayExpense').innerText = todayExpense.toLocaleString();
+                document.getElementById('totalIncome').innerText = totalIncome.toLocaleString();
+                document.getElementById('expectedCash').value = balance.toLocaleString();
+                document.getElementById('expectedCash').dataset.rawValue = String(balance);
+
+                const percentage = totalIncome > 0 ? Math.max(0, Math.min(100, (balance / totalIncome) * 100)) : 0;
+                document.getElementById('bucketLiquid').style.height = percentage + '%';
+
+                syncSettingsInputs();
+                renderSmartAlerts(false);
+                renderHoles();
+                renderLoans();
+                renderHeatmap();
+                renderHistory();
+            }
+
+            function renderHoles() {
+                const list = document.getElementById('holesList');
+                const select = document.getElementById('expenseCategory');
+                list.innerHTML = '';
+                select.innerHTML = '';
+
+                appData.categories.forEach(function(cat) {
+                    const percent = cat.limit > 0 ? Math.min(100, Math.round((cat.spent / cat.limit) * 100)) : 0;
+                    const isDanger = percent >= 80;
+
+                    const card = document.createElement('div');
+                    card.className = 'hole-card';
+                    card.innerHTML =
+                        '<div class="hole-header">' +
+                            '<div class="hole-title">' +
+                                '<span>' + cat.name + '</span>' +
+                                '<button type="button" class="edit-icon" data-edit-id="' + cat.id + '">✏️</button>' +
+                            '</div>' +
+                            '<span style="font-weight:bold; color:' + (isDanger ? 'var(--danger)' : 'var(--gold)') + '">' + percent + '%</span>' +
+                        '</div>' +
+                        '<div class="progress-bar">' +
+                            '<div class="progress-fill ' + (isDanger ? 'danger' : '') + '" style="width: ' + percent + '%"></div>' +
+                        '</div>' +
+                        '<div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--text-muted);">' +
+                            '<span>المصروف: ' + cat.spent.toLocaleString() + '</span>' +
+                            '<span>الحد: ' + cat.limit.toLocaleString() + '</span>' +
+                        '</div>';
+
+                    list.appendChild(card);
+
+                    const opt = document.createElement('option');
+                    opt.value = cat.id;
+                    opt.textContent = cat.name;
+                    select.appendChild(opt);
+                });
+
+                list.querySelectorAll('[data-edit-id]').forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(btn.getAttribute('data-edit-id'), 10);
+                        const cat = appData.categories.find(function(c) { return c.id === id; });
+                        if (!cat) return;
+                        document.getElementById('editHoleId').value = cat.id;
+                        document.getElementById('editHoleName').value = cat.name;
+                        document.getElementById('editHoleLimit').value = cat.limit;
+                        openModal('editHoleModal');
+                    });
+                });
+            }
+
+            function addIncome() {
+                const amountVal = document.getElementById('incomeAmount').value.trim();
+                const amount = parseFloat(amountVal);
+                const note = document.getElementById('incomeNote').value.trim() || 'شغل اليوم';
+                if (!amount || amount <= 0) {
+                    alert('اكتب مبلغ صحيح');
+                    return;
+                }
+
+                appData.transactions.unshift({
+                    id: Date.now(),
+                    type: 'income',
+                    amount: amount,
+                    note: note,
+                    date: getTodayStr()
+                });
+
+                document.getElementById('incomeAmount').value = '';
+                document.getElementById('incomeNote').value = '';
+                closeModal('incomeModal');
+                saveData();
+            }
+
+            function addExpense() {
+                const catId = parseInt(document.getElementById('expenseCategory').value, 10);
+                const amountVal = document.getElementById('expenseAmount').value.trim();
+                const amount = parseFloat(amountVal);
+                const note = document.getElementById('expenseNote').value.trim();
+                if (!amount || amount <= 0) {
+                    alert('اكتب مبلغ صحيح');
+                    return;
+                }
+
+                const cat = appData.categories.find(function(c) { return c.id === catId; });
+                if (cat) cat.spent += amount;
+
+                appData.transactions.unshift({
+                    id: Date.now(),
+                    type: 'expense',
+                    categoryName: cat ? cat.name : 'صرف',
+                    amount: amount,
+                    note: note || (cat ? cat.name : 'صرف'),
+                    date: getTodayStr()
+                });
+
+                document.getElementById('expenseAmount').value = '';
+                document.getElementById('expenseNote').value = '';
+                closeModal('expenseModal');
+                saveData();
+            }
+
+            function saveHoleEdit() {
+                const id = parseInt(document.getElementById('editHoleId').value, 10);
+                const newName = document.getElementById('editHoleName').value.trim();
+                const newLimit = parseFloat(document.getElementById('editHoleLimit').value);
+
+                if (!newName || !newLimit || newLimit <= 0) {
+                    alert('تأكد من الاسم والمبلغ');
+                    return;
+                }
+
+                const cat = appData.categories.find(function(c) { return c.id === id; });
+                if (cat) {
+                    cat.name = newName;
+                    cat.limit = newLimit;
+                }
+                closeModal('editHoleModal');
+                saveData();
+            }
+
+            function reconcileWallet() {
+                const actual = parseFloat(document.getElementById('actualCash').value);
+                if (isNaN(actual) || actual < 0) {
+                    alert('اكتب المبلغ الموجود بمحفظتك حالياً');
+                    return;
+                }
+
+                const expected = parseFloat(document.getElementById('expectedCash').dataset.rawValue || '0');
+                const diff = expected - actual;
+
+                if (diff <= 0) {
+                    alert('محفظتك مضبوطة 100% وماكو أي نقص!');
+                    return;
+                }
+
+                if (confirm('أكو فرق ' + diff.toLocaleString() + ' طاير ما مسجل. تريد أسجله كمصروف كاش ضائع؟')) {
+                    const cat = appData.categories[0];
+                    if (cat) cat.spent += diff;
+
+                    appData.transactions.unshift({
+                        id: Date.now(),
+                        type: 'expense',
+                        amount: diff,
+                        note: 'فرق جرد المحفظة (كاش غير مسجل)',
+                        date: getTodayStr()
+                    });
+                    document.getElementById('actualCash').value = '';
+                    saveData();
+                }
+            }
+
+            function addLoan() {
+                const person = document.getElementById('loanPerson').value.trim();
+                const amount = parseFloat(document.getElementById('loanAmount').value);
+                const date = document.getElementById('loanDate').value || 'غير محدد';
+
+                if (!person || !amount || amount <= 0) {
+                    alert('اكتب اسم الشخص والمبلغ');
+                    return;
+                }
+
+                appData.loans.unshift({
+                    id: Date.now(),
+                    person: person,
+                    amount: amount,
+                    dueDate: date,
+                    returned: false
+                });
+
+                document.getElementById('loanPerson').value = '';
+                document.getElementById('loanAmount').value = '';
+                closeModal('loanModal');
+                saveData();
+            }
+
+            function renderLoans() {
+                const list = document.getElementById('loansList');
+                list.innerHTML = '';
+                if (appData.loans.length === 0) {
+                    list.innerHTML = '<p style="text-align:center; color:var(--text-muted);">ماكو سلف مسجلة حالياً</p>';
+                    return;
+                }
+
+                appData.loans.forEach(function(l) {
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.style.opacity = l.returned ? '0.5' : '1';
+                    item.innerHTML =
+                        '<div>' +
+                            '<div style="font-weight:bold;">' + l.person + ' - <span style="color:var(--gold);">' + l.amount.toLocaleString() + '</span></div>' +
+                            '<div style="font-size:0.8rem; color:var(--text-muted);">الموعد: ' + l.dueDate + '</div>' +
+                        '</div>' +
+                        (l.returned
+                            ? '<span style="color:var(--success); font-size:0.85rem;">✅ رجعت</span>'
+                            : '<button type="button" class="badge-return" data-return-id="' + l.id + '">استلمتها</button>');
+                    list.appendChild(item);
+                });
+
+                list.querySelectorAll('[data-return-id]').forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(btn.getAttribute('data-return-id'), 10);
+                        const loan = appData.loans.find(function(l) { return l.id === id; });
+                        if (loan) {
+                            loan.returned = true;
+                            saveData();
+                        }
+                    });
+                });
+            }
+
+            function renderHeatmap() {
+                const grid = document.getElementById('heatmapGrid');
+                grid.innerHTML = '';
+                const now = new Date();
+                const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+                const yearMonth = getTodayStr().slice(0, 7);
+
+                const dailySpending = {};
+                let maxSpend = 1;
+
+                appData.transactions.forEach(function(t) {
+                    if (t.type === 'expense' && t.date.startsWith(yearMonth)) {
+                        const day = parseInt(t.date.split('-')[2], 10);
+                        dailySpending[day] = (dailySpending[day] || 0) + t.amount;
+                        if (dailySpending[day] > maxSpend) maxSpend = dailySpending[day];
+                    }
+                });
+
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const spent = dailySpending[d] || 0;
+                    let bg = '#0f172a';
+                    let color = '#94a3b8';
+
+                    if (spent > 0) {
+                        const intensity = spent / maxSpend;
+                        if (intensity > 0.7) { bg = '#b45309'; color = '#fff'; }
+                        else if (intensity > 0.3) { bg = '#d97706'; color = '#fff'; }
+                        else { bg = '#f59e0b66'; color = '#fff'; }
+                    }
+
+                    const cell = document.createElement('div');
+                    cell.className = 'day-cell';
+                    cell.style.background = bg;
+                    cell.style.color = color;
+                    cell.title = 'صرف يوم ' + d + ': ' + spent.toLocaleString();
+                    cell.innerHTML = '<span>' + d + '</span>';
+                    grid.appendChild(cell);
+                }
+            }
+
+            function renderHistory() {
+                const list = document.getElementById('historyList');
+                list.innerHTML = '';
+                if (appData.transactions.length === 0) {
+                    list.innerHTML = '<p style="text-align:center; color:var(--text-muted);">ماكو حركات مسجلة بعد</p>';
+                    return;
+                }
+                appData.transactions.forEach(function(t) {
+                    const isInc = t.type === 'income';
+                    const item = document.createElement('div');
+                    item.className = 'list-item';
+                    item.innerHTML =
+                        '<div>' +
+                            '<div style="font-weight:bold;">' + t.note + '</div>' +
+                            '<div style="font-size:0.75rem; color:var(--text-muted);">' + t.date + '</div>' +
+                        '</div>' +
+                        '<div style="font-weight:900; color:' + (isInc ? 'var(--success)' : 'var(--danger)') + '">' +
+                            (isInc ? '+' : '-') + t.amount.toLocaleString() +
+                        '</div>';
+                    list.appendChild(item);
+                });
+            }
+
+            // ربط كل الأزرار والأحداث بشكل مباشر متوافق 100% مع لمس الآيفون
+            document.getElementById('btnOpenIncome').addEventListener('click', function() {
+                openModal('incomeModal');
+                setTimeout(function() { document.getElementById('incomeAmount').focus(); }, 100);
+            });
+
+            document.getElementById('btnOpenExpense').addEventListener('click', function() {
+                openModal('expenseModal');
+                setTimeout(function() { document.getElementById('expenseAmount').focus(); }, 100);
+            });
+
+            document.getElementById('btnOpenLoan').addEventListener('click', function() {
+                openModal('loanModal');
+                setTimeout(function() { document.getElementById('loanPerson').focus(); }, 100);
+            });
+
+            document.querySelectorAll('[data-close]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    closeModal(btn.getAttribute('data-close'));
+                });
+            });
+
+            document.querySelectorAll('.modal').forEach(function(modal) {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) modal.classList.remove('show');
+                });
+            });
+
+            document.querySelectorAll('#tabsBar .tab').forEach(function(tabBtn) {
+                tabBtn.addEventListener('click', function() {
+                    switchTabById(tabBtn.getAttribute('data-tab'));
+                });
+            });
+
+            document.getElementById('btnSaveIncome').addEventListener('click', addIncome);
+            document.getElementById('btnSaveExpense').addEventListener('click', addExpense);
+            document.getElementById('btnSaveHole').addEventListener('click', saveHoleEdit);
+            document.getElementById('btnSaveLoan').addEventListener('click', addLoan);
+            document.getElementById('btnReconcile').addEventListener('click', reconcileWallet);
+
+            document.getElementById('btnReqNotif').addEventListener('click', requestSystemNotificationPermission);
+            document.getElementById('btnTestNotif').addEventListener('click', sendTestNotification);
+            document.getElementById('nightCashEnabled').addEventListener('change', saveAlertSettings);
+            document.getElementById('nightCashTime').addEventListener('change', saveAlertSettings);
+            document.getElementById('limitAlertEnabled').addEventListener('change', saveAlertSettings);
+            document.getElementById('loanAlertEnabled').addEventListener('change', saveAlertSettings);
+
+            document.getElementById('btnResetAll').addEventListener('click', function() {
+                if (confirm('متأكد تريد تمسح كل البيانات وتبدي من الصفر؟')) {
+                    try { window.localStorage.removeItem('dailyBucketApp'); } catch (e) {}
+                    memoryFallback = null;
+                    appData = JSON.parse(JSON.stringify(defaultData));
+                    saveData();
+                }
+            });
+
+            updateUI();
+            checkScheduledNightCashAlert();
+            setInterval(checkScheduledNightCashAlert, 30000);
+        })();
+    </script>
+</body>
+</html>
